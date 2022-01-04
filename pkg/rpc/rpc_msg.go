@@ -7,17 +7,14 @@ import (
 )
 
 type RPCMsg struct {
-	Method    string `json:"method"`
-	Signature string `json:"signature"`
-	Payload   string `json:"payload"`
-	Err       bool   `json:"error"`
+	Signature   string `json:"signature"`
+	PayloadType string `json:"payloadtype"`
+	Payload     string `json:"payload"`
 }
 
-func CreateRPCMsg(method string, payload string, prvKey string) (*RPCMsg, error) {
+func CreateRPCMsg(payloadType string, payload string, prvKey string) (*RPCMsg, error) {
 	msg := &RPCMsg{}
-	msg.Method = method
-	msg.Payload = payload
-	msg.Err = false
+	msg.PayloadType = payloadType
 	msg.Payload = base64.StdEncoding.EncodeToString([]byte(payload))
 
 	signature, err := crypto.CreateCrypto().GenerateSignature(msg.Payload, prvKey)
