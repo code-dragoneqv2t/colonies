@@ -81,8 +81,8 @@ var workflowCmd = &cobra.Command{
 
 var submitWorkflowCmd = &cobra.Command{
 	Use:   "submit",
-	Short: "Submit a workflow to a Colony",
-	Long:  "Submit a workflow to a Colony",
+	Short: "Submit a workflow",
+	Long:  "Submit a workflow",
 	Run: func(cmd *cobra.Command, args []string) {
 		parseServerEnv()
 
@@ -226,8 +226,8 @@ var deleteWorkflowCmd = &cobra.Command{
 
 var deleteAllWorkflowsCmd = &cobra.Command{
 	Use:   "deleteall",
-	Short: "Delete all workflows in a colony",
-	Long:  "Delete all workflows in a colony",
+	Short: "Delete all workflows",
+	Long:  "Delete all workflows",
 	Run: func(cmd *cobra.Command, args []string) {
 		parseServerEnv()
 
