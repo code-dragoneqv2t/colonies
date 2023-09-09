@@ -213,6 +213,40 @@ func TestAddProcess(t *testing.T) {
 	assert.Equal(t, processFromDB.FunctionSpec.Filesystem[0].SyncOnCompletion, true)
 }
 
+func TestAddProcessConditions(t *testing.T) {
+	db, err := PrepareTests()
+	assert.Nil(t, err)
+
+	defer db.Close()
+
+	colonyID := core.GenerateRandomID()
+	process := utils.CreateTestProcess(colonyID)
+	process.FunctionSpec.Conditions.Nodes = 1
+	process.FunctionSpec.Conditions.Processes = 2
+	process.FunctionSpec.Conditions.CPU = "1000m"
+	process.FunctionSpec.Conditions.Memory = "10G"
+	process.FunctionSpec.Conditions.Storage = "2000G"
+	process.FunctionSpec.Conditions.WallTime = 70
+	process.FunctionSpec.Conditions.GPU.Name = "nvidia_2080ti"
+	process.FunctionSpec.Conditions.GPU.Count = 4
+	process.FunctionSpec.Conditions.GPU.Memory = "10G"
+
+	err = db.AddProcess(process)
+	assert.Nil(t, err)
+
+	processFromDB, err := db.GetProcessByID(process.ID)
+	assert.Nil(t, err)
+	assert.Equal(t, processFromDB.FunctionSpec.Conditions.Nodes, 1)
+	assert.Equal(t, processFromDB.FunctionSpec.Conditions.Processes, 2)
+	assert.Equal(t, processFromDB.FunctionSpec.Conditions.CPU, "1000m")
+	assert.Equal(t, processFromDB.FunctionSpec.Conditions.Memory, "10G")
+	assert.Equal(t, processFromDB.FunctionSpec.Conditions.Storage, "2000G")
+	assert.Equal(t, processFromDB.FunctionSpec.Conditions.WallTime, int64(70))
+	assert.Equal(t, processFromDB.FunctionSpec.Conditions.GPU.Name, "nvidia_2080ti")
+	assert.Equal(t, processFromDB.FunctionSpec.Conditions.GPU.Count, 4)
+	assert.Equal(t, processFromDB.FunctionSpec.Conditions.GPU.Memory, "10G")
+}
+
 func TestSelectCandiate(t *testing.T) {
 	db, err := PrepareTests()
 	assert.Nil(t, err)
