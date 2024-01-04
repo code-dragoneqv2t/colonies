@@ -11,10 +11,10 @@ type GetSnapshotsMsg struct {
 	MsgType    string `json:"msgtype"`
 }
 
-func CreateGetSnapshotsMsg(colonyID string) *GetSnapshotsMsg {
+func CreateGetSnapshotsMsg(colonyName string) *GetSnapshotsMsg {
 	msg := &GetSnapshotsMsg{}
 	msg.MsgType = GetSnapshotsPayloadType
-	msg.ColonyName = colonyID
+	msg.ColonyName = colonyName
 
 	return msg
 }
