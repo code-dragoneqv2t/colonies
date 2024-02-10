@@ -4,10 +4,12 @@ import "encoding/json"
 
 type PutReq struct {
 	Header RPCHeader `json:"header"`
+	Key    string    `json:"key"`
+	Value  string    `json:"value"`
 }
 
-func ConvertJSONToPutReq(jsonStr string) (*PingReq, error) {
-	var req *PingReq
+func ConvertJSONToPutReq(jsonStr string) (*PutReq, error) {
+	var req *PutReq
 	err := json.Unmarshal([]byte(jsonStr), &req)
 	if err != nil {
 		return nil, err
