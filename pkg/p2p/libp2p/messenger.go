@@ -24,7 +24,15 @@ type Messenger struct {
 }
 
 func CreateMessenger(port int, name string) (*Messenger, error) {
-	listenAddr := fmt.Sprintf("/ip4/0.0.0.0/tcp/%d", port)
+	bestIP, err := getBestIPAddress()
+	if err != nil {
+		return nil, err
+	}
+	return CreateMessengerWithBindAddr(bestIP, port, name)
+}
+
+func CreateMessengerWithBindAddr(bindAddr string, port int, name string) (*Messenger, error) {
+	listenAddr := fmt.Sprintf("/ip4/"+bindAddr+"/tcp/%d", port)
 	host, err := libp2p.New(
 		libp2p.ListenAddrStrings(listenAddr),
 		libp2p.NATPortMap(),
@@ -33,9 +41,11 @@ func CreateMessenger(port int, name string) (*Messenger, error) {
 		return nil, err
 	}
 
+	peerID := host.ID()
+
 	var addrs []string
 	for _, addr := range host.Addrs() {
-		fullAddr := fmt.Sprintf("%s", addr)
+		fullAddr := fmt.Sprintf("%s/p2p/%s", addr, peerID.String())
 		addrs = append(addrs, fullAddr)
 	}
 
@@ -43,7 +53,7 @@ func CreateMessenger(port int, name string) (*Messenger, error) {
 		log.Info("Listening on ", addr)
 	}
 
-	return &Messenger{host: host, Node: p2p.Node{Name: name, HostID: host.ID().String(), Addr: addrs}}, nil
+	return &Messenger{host: host, Node: p2p.Node{Name: name, HostID: host.ID().String(), Addr: addrs[0]}}, nil
 }
 
 func (m *Messenger) Send(msg p2p.Message, ctx context.Context) error {
@@ -54,18 +64,22 @@ func (m *Messenger) Send(msg p2p.Message, ctx context.Context) error {
 		return err
 	}
 
-	p, err := peer.Decode(msg.To.HostID)
+	addrStr := msg.To.Addr
+
+	addr, err := ma.NewMultiaddr(addrStr)
 	if err != nil {
-		return err
+		log.Fatalf("Failed to parse multiaddr \"%s\": %s", addrStr, err)
+	}
+	pid, err := addr.ValueForProtocol(ma.P_P2P)
+	if err != nil {
+		log.Fatalf("Failed to get peer ID from multiaddr \"%s\": %s", addrStr, err)
+	}
+	p, err := peer.Decode(pid)
+	if err != nil {
+		log.Fatalf("Failed to parse peer ID from multiaddr \"%s\": %s", addrStr, err)
 	}
 
-	for _, addrStr := range msg.To.Addr {
-		addr, err := ma.NewMultiaddr(addrStr)
-		if err != nil {
-			log.Fatalf("Failed to parse multiaddr \"%s\": %s", addrStr, err)
-		}
-		host.Peerstore().AddAddr(p, addr, peerstore.PermanentAddrTTL)
-	}
+	host.Peerstore().AddAddr(p, addr, peerstore.PermanentAddrTTL)
 
 	stream, err := host.NewStream(ctx, p, "/colonies/1.0.0")
 	if err != nil {
